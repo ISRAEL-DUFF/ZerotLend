@@ -123,80 +123,94 @@ export default function OffersPage() {
           </div>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Assets</TableHead>
-                <TableHead>Lender</TableHead>
-                <TableHead className="text-center">Max LTV</TableHead>
-                <TableHead className="text-right">Capacity</TableHead>
-                <TableHead className="text-center">Status</TableHead>
-                <TableHead className="text-right">Action</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {offers.map((offer) => (
-                <TableRow key={offer.id} onClick={() => setSelectedOffer(offer)} className="cursor-pointer">
-                  <TableCell>
-                    <div className="flex items-center gap-2">
-                      <div className="flex items-center">
-                        {offer.collateralAssets.map((asset) => (
-                          <AssetIcon
-                            key={asset.symbol}
-                            asset={asset.symbol}
-                            className="h-6 w-6 -mr-2 rounded-full border-2 border-card"
-                          />
-                        ))}
-                      </div>
-                      <ArrowRight className="h-4 w-4 text-muted-foreground" />
-                      <AssetIcon
-                        asset={offer.borrowAsset.symbol}
-                        className="h-6 w-6 rounded-full border-2 border-card"
-                      />
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="font-mono text-sm">{offer.lender}</div>
-                  </TableCell>
-                  <TableCell className="text-center font-mono">
-                    {(offer.maxLtvBps / 100).toFixed(2)}%
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex flex-col items-end">
-                      <span className="font-mono">
-                        {offer.availableCapacity.toLocaleString()} /{" "}
-                        {offer.capacity.toLocaleString()}
-                      </span>
-                      <Progress
-                        value={
-                          (offer.availableCapacity / offer.capacity) * 100
-                        }
-                        className="h-1 w-24 mt-1"
-                      />
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-center">
-                    <Badge
-                      variant={
-                        offer.status === "Active"
-                          ? "secondary"
-                          : offer.status === "Paused"
-                          ? "outline"
-                          : "destructive"
-                      }
-                    >
-                      {offer.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Button variant="outline" size="sm" onClick={(e) => { e.stopPropagation(); setSelectedOffer(offer)}}>
-                      Accept
-                    </Button>
-                  </TableCell>
+          {offers.length > 0 ? (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Assets</TableHead>
+                  <TableHead>Lender</TableHead>
+                  <TableHead className="text-center">Max LTV</TableHead>
+                  <TableHead className="text-right">Capacity</TableHead>
+                  <TableHead className="text-center">Status</TableHead>
+                  <TableHead className="text-right">Action</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {offers.map((offer) => (
+                  <TableRow key={offer.id} onClick={() => setSelectedOffer(offer)} className="cursor-pointer">
+                    <TableCell>
+                      <div className="flex items-center gap-2">
+                        <div className="flex items-center">
+                          {offer.collateralAssets.map((asset) => (
+                            <AssetIcon
+                              key={asset.symbol}
+                              asset={asset.symbol}
+                              className="h-6 w-6 -mr-2 rounded-full border-2 border-card"
+                            />
+                          ))}
+                        </div>
+                        <ArrowRight className="h-4 w-4 text-muted-foreground" />
+                        <AssetIcon
+                          asset={offer.borrowAsset.symbol}
+                          className="h-6 w-6 rounded-full border-2 border-card"
+                        />
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="font-mono text-sm">{offer.lender}</div>
+                    </TableCell>
+                    <TableCell className="text-center font-mono">
+                      {(offer.maxLtvBps / 100).toFixed(2)}%
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="flex flex-col items-end">
+                        <span className="font-mono">
+                          {offer.availableCapacity.toLocaleString()} /{" "}
+                          {offer.capacity.toLocaleString()}
+                        </span>
+                        <Progress
+                          value={
+                            (offer.availableCapacity / offer.capacity) * 100
+                          }
+                          className="h-1 w-24 mt-1"
+                        />
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-center">
+                      <Badge
+                        variant={
+                          offer.status === "Active"
+                            ? "secondary"
+                            : offer.status === "Paused"
+                            ? "outline"
+                            : "destructive"
+                        }
+                      >
+                        {offer.status}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Button variant="outline" size="sm" onClick={(e) => { e.stopPropagation(); setSelectedOffer(offer)}}>
+                        Accept
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          ) : (
+             <div className="flex flex-col items-center justify-center gap-4 text-center h-96 border-2 border-dashed rounded-lg">
+                <div className="rounded-full border bg-secondary p-4">
+                    <ArrowRightLeft className="h-12 w-12 text-muted-foreground"/>
+                </div>
+                <h3 className="text-xl font-semibold">No Offers Available</h3>
+                <p className="text-muted-foreground">There are currently no active offers. Be the first to create one!</p>
+                <Button onClick={() => setCreateOfferOpen(true)}>
+                    <PlusCircle className="mr-2 h-4 w-4"/>
+                    Create Offer
+                </Button>
+            </div>
+          )}
         </CardContent>
       </Card>
       

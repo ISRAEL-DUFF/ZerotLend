@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import {
   Card,
   CardContent,
@@ -21,7 +22,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { loans as allLoans, type Loan } from "@/lib/data";
 import { HealthFactorBar } from "@/components/health-factor-bar";
-import { ArrowUpRight, DollarSign, Wallet, MoreHorizontal, FileText, ShieldAlert, ArrowDown, ArrowUp, Undo2, Percent, Target } from "lucide-react";
+import { ArrowUpRight, DollarSign, Wallet, MoreHorizontal, FileText, ShieldAlert, ArrowDown, ArrowUp, Undo2, Percent, Target, ArrowRightLeft } from "lucide-react";
 import { AssetIcon } from "@/components/icons/asset-icons";
 import {
   DropdownMenu,
@@ -173,82 +174,100 @@ export default function DashboardPage() {
                       </AlertDescription>
                   </Alert>
               )}
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Assets</TableHead>
-                    <TableHead className="text-center">Health</TableHead>
-                    <TableHead className="text-right">Debt</TableHead>
-                    <TableHead className="text-right">Interest</TableHead>
-                    <TableHead className="text-center">Status</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {activeLoans.map((loan) => (
-                    <TableRow key={loan.id}>
-                      <TableCell>
-                        <div className="flex items-center gap-2">
-                          <div className="flex -space-x-2">
-                            <AssetIcon asset={loan.collateralAsset.symbol} className="h-6 w-6 rounded-full border-2 border-card" />
-                            <AssetIcon asset={loan.debtAsset.symbol} className="h-6 w-6 rounded-full border-2 border-card" />
-                          </div>
-                          <div>
-                            <div className="font-medium">{loan.collateralAsset.symbol} / {loan.debtAsset.symbol}</div>
-                            <Badge variant={loan.role === 'Borrower' ? 'outline' : 'secondary'} className="text-xs">{loan.role}</Badge>
-                          </div>
-                        </div>
-                      </TableCell>
-                      <TableCell className="flex justify-center">
-                          <HealthFactorBar value={loan.hfBps} />
-                      </TableCell>
-                      <TableCell className="text-right font-mono">
-                        {loan.debtAsset.amount.toLocaleString('en-US')} {loan.debtAsset.symbol}
-                      </TableCell>
-                       <TableCell className="text-right font-mono">
-                         {loan.interest.toFixed(2)}%
-                      </TableCell>
-                      <TableCell className="text-center">
-                          <Badge variant={
-                              loan.state === 'Active' ? 'secondary' :
-                              loan.state === 'Pending Liquidation' ? 'destructive' :
-                              loan.state === 'Repaid' ? 'default' :
-                              'outline'
-                          }>{loan.state}</Badge>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon">
-                              <MoreHorizontal className="h-4 w-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            {loan.role === 'Borrower' && loan.state === 'Active' && (
-                              <DropdownMenuItem onSelect={() => handleDraw(loan)}>
-                                <ArrowDown className="mr-2 h-4 w-4" />
-                                Draw
-                              </DropdownMenuItem>
-                            )}
-                            {loan.state === 'Active' && (
-                                <DropdownMenuItem onSelect={() => handleRepay(loan)}>
-                                    <ArrowUp className="mr-2 h-4 w-4" />
-                                    Repay
-                                </DropdownMenuItem>
-                            )}
-                            {loan.state === 'Repaid' && (
-                                <DropdownMenuItem onSelect={() => handleWithdraw(loan)}>
-                                    <Undo2 className="mr-2 h-4 w-4" />
-                                    Withdraw
-                                </DropdownMenuItem>
-                            )}
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </TableCell>
+              {activeLoans.length > 0 ? (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Assets</TableHead>
+                      <TableHead className="text-center">Health</TableHead>
+                      <TableHead className="text-right">Debt</TableHead>
+                      <TableHead className="text-right">Interest</TableHead>
+                      <TableHead className="text-center">Status</TableHead>
+                      <TableHead className="text-right">Actions</TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                  </TableHeader>
+                  <TableBody>
+                    {activeLoans.map((loan) => (
+                      <TableRow key={loan.id}>
+                        <TableCell>
+                          <div className="flex items-center gap-2">
+                            <div className="flex -space-x-2">
+                              <AssetIcon asset={loan.collateralAsset.symbol} className="h-6 w-6 rounded-full border-2 border-card" />
+                              <AssetIcon asset={loan.debtAsset.symbol} className="h-6 w-6 rounded-full border-2 border-card" />
+                            </div>
+                            <div>
+                              <div className="font-medium">{loan.collateralAsset.symbol} / {loan.debtAsset.symbol}</div>
+                              <Badge variant={loan.role === 'Borrower' ? 'outline' : 'secondary'} className="text-xs">{loan.role}</Badge>
+                            </div>
+                          </div>
+                        </TableCell>
+                        <TableCell className="flex justify-center">
+                            <HealthFactorBar value={loan.hfBps} />
+                        </TableCell>
+                        <TableCell className="text-right font-mono">
+                          {loan.debtAsset.amount.toLocaleString('en-US')} {loan.debtAsset.symbol}
+                        </TableCell>
+                         <TableCell className="text-right font-mono">
+                           {loan.interest.toFixed(2)}%
+                        </TableCell>
+                        <TableCell className="text-center">
+                            <Badge variant={
+                                loan.state === 'Active' ? 'secondary' :
+                                loan.state === 'Pending Liquidation' ? 'destructive' :
+                                loan.state === 'Repaid' ? 'default' :
+                                'outline'
+                            }>{loan.state}</Badge>
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="icon">
+                                <MoreHorizontal className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              {loan.role === 'Borrower' && loan.state === 'Active' && (
+                                <DropdownMenuItem onSelect={() => handleDraw(loan)}>
+                                  <ArrowDown className="mr-2 h-4 w-4" />
+                                  Draw
+                                </DropdownMenuItem>
+                              )}
+                              {loan.state === 'Active' && (
+                                  <DropdownMenuItem onSelect={() => handleRepay(loan)}>
+                                      <ArrowUp className="mr-2 h-4 w-4" />
+                                      Repay
+                                  </DropdownMenuItem>
+                              )}
+                              {loan.state === 'Repaid' && (
+                                  <DropdownMenuItem onSelect={() => handleWithdraw(loan)}>
+                                      <Undo2 className="mr-2 h-4 w-4" />
+                                      Withdraw
+                                  </DropdownMenuItem>
+                              )}
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              ) : (
+                <div className="flex flex-col items-center justify-center gap-4 text-center h-64 border-2 border-dashed rounded-lg">
+                    <div className="rounded-full border bg-secondary p-4">
+                        <Wallet className="h-12 w-12 text-muted-foreground"/>
+                    </div>
+                    <h3 className="text-xl font-semibold">No Active Loans</h3>
+                    <p className="text-muted-foreground">
+                        You have no active borrowing or lending positions.
+                    </p>
+                    <Button asChild>
+                        <Link href="/offers">
+                            <ArrowRightLeft className="mr-2 h-4 w-4" />
+                            Browse Offers
+                        </Link>
+                    </Button>
+                </div>
+              )}
             </CardContent>
           </Card>
       </div>
