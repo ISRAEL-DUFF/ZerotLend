@@ -31,11 +31,11 @@ const menuItems = [
   { href: "/risk", label: "Risk", icon: ShieldAlert },
 ];
 
-export function SidebarNav() {
+export function SidebarNav({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   const pathname = usePathname();
 
   return (
-    <>
+    <div className={className} {...props}>
       <SidebarHeader className="border-b">
         <div className="flex w-full items-center justify-between p-2">
             <div className="flex items-center gap-2">
@@ -99,6 +99,6 @@ export function SidebarNav() {
             </SidebarMenuItem>
         </SidebarMenu>
       </SidebarFooter>
-    </>
+    </div>
   );
 }
