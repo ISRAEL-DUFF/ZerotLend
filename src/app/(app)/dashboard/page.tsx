@@ -15,11 +15,12 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { loans, portfolioData } from "@/lib/data";
 import { HealthFactorBar } from "@/components/health-factor-bar";
-import { ArrowUpRight, DollarSign, Wallet, MoreHorizontal, FileText } from "lucide-react";
+import { ArrowUpRight, DollarSign, Wallet, MoreHorizontal, FileText, ShieldAlert } from "lucide-react";
 import { AssetIcon } from "@/components/icons/asset-icons";
 import {
   ChartContainer,
@@ -38,6 +39,7 @@ const chartConfig = {
 
 export default function DashboardPage() {
   const totalValue = portfolioData.reduce((acc, curr) => acc + curr.value, 0);
+  const showStaleOracleWarning = loans.some(loan => loan.state === 'Pending Liquidation');
 
   return (
     <div className="flex flex-col gap-6">
@@ -92,15 +94,24 @@ export default function DashboardPage() {
               Overview of your current borrowing and lending positions.
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="flex flex-col gap-4">
+             {showStaleOracleWarning && (
+                <Alert variant="destructive">
+                    <ShieldAlert className="h-4 w-4" />
+                    <AlertTitle>Stale Oracle Data Detected</AlertTitle>
+                    <AlertDescription>
+                        Liquidation functions are temporarily paused. Your positions may be at risk.
+                    </AlertDescription>
+                </Alert>
+            )}
             <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>Assets</TableHead>
                   <TableHead className="text-center">Health</TableHead>
                   <TableHead className="text-right">Debt</TableHead>
-                  <TableHead className="text-right">Collateral</TableHead>
-                  <TableHead className="text-right">Last Update</TableHead>
+                  <TableHead className="text-right">Interest</TableHead>
+                  <TableHead className="text-center">Status</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
@@ -126,10 +137,14 @@ export default function DashboardPage() {
                       {loan.debtAsset.amount.toLocaleString('en-US')} {loan.debtAsset.symbol}
                     </TableCell>
                      <TableCell className="text-right font-mono">
-                       {loan.collateralAsset.amount.toLocaleString('en-US')} {loan.collateralAsset.symbol}
+                       {loan.interest.toFixed(2)}%
                     </TableCell>
-                    <TableCell className="text-right text-xs text-muted-foreground">
-                        {formatDistanceToNow(new Date(loan.updatedAt), { addSuffix: true })}
+                    <TableCell className="text-center">
+                        <Badge variant={
+                            loan.state === 'Active' ? 'secondary' :
+                            loan.state === 'Pending Liquidation' ? 'destructive' :
+                            'outline'
+                        }>{loan.state}</Badge>
                     </TableCell>
                     <TableCell className="text-right">
                       <Button variant="ghost" size="icon">
