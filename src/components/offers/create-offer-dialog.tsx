@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import * as React from "react";
@@ -35,6 +36,8 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { riskParameters } from "@/lib/data";
 import type { Offer } from "@/lib/data";
 import { ArrowLeft, ArrowRight, FileText, Banknote, SlidersHorizontal, Info } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
 
 const allAssets = Array.from(new Set(riskParameters.map(p => p.asset.symbol)));
 
