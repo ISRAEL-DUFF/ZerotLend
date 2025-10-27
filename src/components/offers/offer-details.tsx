@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { LoanSuccess } from "./loan-success";
+import { Label } from "@/components/ui/label";
 
 type FlowStep = 'details' | 'configure' | 'success';
 
