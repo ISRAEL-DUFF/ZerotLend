@@ -46,6 +46,7 @@ export default function KeepersPage() {
         title: "Liquidation Successful",
         description: `Loan ${loanId} has been liquidated.`,
     });
+    setLiquidationDialogOpen(false);
   }
 
   return (
