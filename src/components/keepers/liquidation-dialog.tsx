@@ -13,7 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import type { Loan } from "@/lib/data";
-import { ShieldAlert, Zap, Banknote, Scales } from "lucide-react";
+import { ShieldAlert, Zap, Banknote, Scale } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { HealthFactorBar } from "../health-factor-bar";
 
@@ -52,7 +52,7 @@ export function LiquidationDialog({ open, onOpenChange, loan, onConfirm }: Liqui
             <Card>
                 <CardContent className="p-4 space-y-3">
                      <div className="flex items-center justify-between text-sm">
-                       <span className="text-muted-foreground flex items-center gap-2"><Scales/> Current Health</span>
+                       <span className="text-muted-foreground flex items-center gap-2"><Scale/> Current Health</span>
                        <HealthFactorBar value={loan.hfBps} />
                     </div>
                     <div className="flex items-center justify-between text-sm">
