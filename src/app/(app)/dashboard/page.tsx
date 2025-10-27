@@ -19,16 +19,10 @@ import {
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { loans as allLoans, portfolioData, type Loan } from "@/lib/data";
+import { loans as allLoans, type Loan } from "@/lib/data";
 import { HealthFactorBar } from "@/components/health-factor-bar";
-import { ArrowUpRight, DollarSign, Wallet, MoreHorizontal, FileText, ShieldAlert, ArrowDown, ArrowUp, Undo2 } from "lucide-react";
+import { ArrowUpRight, DollarSign, Wallet, MoreHorizontal, FileText, ShieldAlert, ArrowDown, ArrowUp, Undo2, Percent, Target } from "lucide-react";
 import { AssetIcon } from "@/components/icons/asset-icons";
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-} from "@/components/ui/chart";
-import { PieChart, Pie, Cell } from "recharts";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -39,13 +33,8 @@ import { DrawDialog } from "@/components/loans/draw-dialog";
 import { RepayDialog } from "@/components/loans/repay-dialog";
 import { WithdrawDialog } from "@/components/loans/withdraw-dialog";
 import { useToast } from "@/hooks/use-toast";
-
-const chartConfig = {
-  value: {
-    label: "Value",
-  },
-  ...Object.fromEntries(portfolioData.map(d => [d.asset.toLowerCase(), {label: d.asset, color: d.fill}]))
-};
+import { RevenueChart } from "@/components/dashboard/revenue-chart";
+import { UtilizationChart } from "@/components/dashboard/utilization-chart";
 
 export default function DashboardPage() {
   const [loans, setLoans] = React.useState<Loan[]>(allLoans);
@@ -55,7 +44,6 @@ export default function DashboardPage() {
   const [isWithdrawDialogOpen, setWithdrawDialogOpen] = React.useState(false);
   const { toast } = useToast();
 
-  const totalValue = portfolioData.reduce((acc, curr) => acc + curr.value, 0);
   const showStaleOracleWarning = loans.some(loan => loan.state === 'Pending Liquidation');
 
   const handleDraw = (loan: Loan) => {
@@ -123,48 +111,52 @@ export default function DashboardPage() {
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total Value Locked</CardTitle>
+              <CardTitle className="text-sm font-medium">Total Lent</CardTitle>
               <DollarSign className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">$45,231.89</div>
-              <p className="text-xs text-muted-foreground">+20.1% from last month</p>
+              <div className="text-2xl font-bold">$125,231.89</div>
+              <p className="text-xs text-muted-foreground">+15.2% from last month</p>
             </CardContent>
           </Card>
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Your Balance</CardTitle>
-              <Wallet className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">$25,000.00</div>
-              <p className="text-xs text-muted-foreground">Across all connected wallets</p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Active Loans</CardTitle>
-              <FileText className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">+{loans.filter(l => l.state === 'Active').length}</div>
-              <p className="text-xs text-muted-foreground">{loans.filter(l => l.state === 'Pending Liquidation').length} pending liquidation</p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Net APR</CardTitle>
+              <CardTitle className="text-sm font-medium">Accrued Interest</CardTitle>
               <ArrowUpRight className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">+5.7%</div>
-              <p className="text-xs text-muted-foreground">Realized from lending & borrowing</p>
+              <div className="text-2xl font-bold">$2,350.00</div>
+              <p className="text-xs text-muted-foreground">Across all active loans</p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Active Offers</CardTitle>
+              <FileText className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">+3</div>
+              <p className="text-xs text-muted-foreground">2 paused, 1 exhausted</p>
+            </CardContent>
+          </Card>
+           <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Realized APR</CardTitle>
+              <Percent className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">+8.1%</div>
+              <p className="text-xs text-muted-foreground">Weighted average from all offers</p>
             </CardContent>
           </Card>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          <Card className="lg:col-span-2">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+           <RevenueChart />
+           <UtilizationChart />
+        </div>
+
+        <Card>
             <CardHeader>
               <CardTitle>Loan Positions</CardTitle>
               <CardDescription>
@@ -259,46 +251,6 @@ export default function DashboardPage() {
               </Table>
             </CardContent>
           </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Portfolio</CardTitle>
-              <CardDescription>Your asset distribution across all positions.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <ChartContainer config={chartConfig} className="mx-auto aspect-square max-h-[250px]">
-                <PieChart>
-                  <ChartTooltip
-                    cursor={false}
-                    content={<ChartTooltipContent hideLabel />}
-                  />
-                  <Pie
-                    data={portfolioData}
-                    dataKey="value"
-                    nameKey="asset"
-                    innerRadius={60}
-                    strokeWidth={5}
-                  >
-                    {portfolioData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.fill} />
-                    ))}
-                  </Pie>
-                </PieChart>
-              </ChartContainer>
-              <div className="mt-4 flex flex-col gap-2 text-sm">
-                  {portfolioData.map(item => (
-                      <div key={item.asset} className="flex items-center justify-between">
-                          <div className="flex items-center gap-2">
-                              <span className="h-2 w-2 rounded-full" style={{backgroundColor: item.fill}} />
-                              <span>{item.asset}</span>
-                          </div>
-                          <span className="font-medium">{((item.value / totalValue) * 100).toFixed(0)}%</span>
-                      </div>
-                  ))}
-              </div>
-            </CardContent>
-          </Card>
-        </div>
       </div>
       {selectedLoan && (
         <DrawDialog
@@ -327,3 +279,5 @@ export default function DashboardPage() {
     </>
   );
 }
+
+    
