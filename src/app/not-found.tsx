@@ -5,7 +5,7 @@ import { SearchX } from 'lucide-react';
 
 export default function NotFound() {
   return (
-    <div className="flex min-h-[calc(100vh-10rem)] items-center justify-center">
+    <div className="flex min-h-screen items-center justify-center bg-background p-4">
         <Card className="w-full max-w-md text-center">
             <CardHeader>
                 <div className="mx-auto mb-4 rounded-full border bg-secondary p-4">
@@ -13,7 +13,7 @@ export default function NotFound() {
                 </div>
                 <CardTitle className="text-3xl font-bold">404 - Page Not Found</CardTitle>
                 <CardDescription className="text-lg">
-                    Oops! The page you're looking for doesn't exist.
+                    Oops! The page you are looking for doesn't exist.
                 </CardDescription>
             </CardHeader>
             <CardContent>

@@ -13,9 +13,10 @@ import {
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import type { Loan } from "@/lib/data";
-import { ShieldAlert, Zap, Banknote, Scale } from "lucide-react";
+import { ShieldAlert, Zap, Banknote, Scale, Copy } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { HealthFactorBar } from "../health-factor-bar";
+import { useToast } from "@/hooks/use-toast";
 
 interface LiquidationDialogProps {
   open: boolean;
@@ -25,11 +26,20 @@ interface LiquidationDialogProps {
 }
 
 export function LiquidationDialog({ open, onOpenChange, loan, onConfirm }: LiquidationDialogProps) {
+  const { toast } = useToast();
   
   const handleConfirm = () => {
     onConfirm(loan.id);
     onOpenChange(false);
   };
+
+  const handleCopyId = () => {
+    navigator.clipboard.writeText(loan.id);
+    toast({
+        title: "Loan ID Copied",
+        description: "The loan ID has been copied to your clipboard.",
+    });
+  }
   
   // Simplified for display
   const maxRepayAmount = loan.debtAsset.amount;
@@ -44,13 +54,22 @@ export function LiquidationDialog({ open, onOpenChange, loan, onConfirm }: Liqui
             Confirm Liquidation
           </DialogTitle>
           <DialogDescription>
-            You are about to liquidate loan <span className="font-mono">{loan.id}</span>.
+            You are about to liquidate a loan. This action is irreversible.
           </DialogDescription>
         </DialogHeader>
         
         <div className="space-y-4 py-4">
             <Card>
                 <CardContent className="p-4 space-y-3">
+                     <div className="flex items-center justify-between text-sm">
+                       <span className="text-muted-foreground flex items-center gap-2">Loan ID</span>
+                        <div className="flex items-center gap-2 font-mono">
+                            <span>{loan.id}</span>
+                            <Button variant="ghost" size="icon" className="h-6 w-6" onClick={handleCopyId}>
+                                <Copy className="h-3 w-3" />
+                            </Button>
+                        </div>
+                    </div>
                      <div className="flex items-center justify-between text-sm">
                        <span className="text-muted-foreground flex items-center gap-2"><Scale/> Current Health</span>
                        <HealthFactorBar value={loan.hfBps} />

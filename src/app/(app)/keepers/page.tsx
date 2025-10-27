@@ -156,13 +156,13 @@ export default function KeepersPage() {
                 </TableBody>
               </Table>
             ) : (
-              <div className="flex flex-col items-center justify-center gap-4 text-center h-64">
+              <div className="flex flex-col items-center justify-center gap-4 text-center h-64 border-2 border-dashed rounded-lg">
                 <div className="rounded-full border bg-secondary p-4">
                   <Bot className="h-12 w-12 text-muted-foreground" />
                 </div>
                 <h3 className="text-xl font-semibold">No Liquidations Pending</h3>
                 <p className="text-muted-foreground">
-                  All active loans are currently healthy.
+                  All active loans are currently healthy. The console is monitoring for positions at risk.
                 </p>
               </div>
             )}

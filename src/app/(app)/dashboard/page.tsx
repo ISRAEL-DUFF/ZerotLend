@@ -22,7 +22,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { loans as allLoans, type Loan } from "@/lib/data";
 import { HealthFactorBar } from "@/components/health-factor-bar";
-import { ArrowUpRight, DollarSign, Wallet, MoreHorizontal, FileText, ShieldAlert, ArrowDown, ArrowUp, Undo2, Percent, Target, ArrowRightLeft } from "lucide-react";
+import { ArrowUpRight, DollarSign, Wallet, MoreHorizontal, FileText, ShieldAlert, ArrowDown, ArrowUp, Undo2, Percent, ArrowRightLeft } from "lucide-react";
 import { AssetIcon } from "@/components/icons/asset-icons";
 import {
   DropdownMenu,
@@ -58,6 +58,10 @@ export default function DashboardPage() {
         const newDebt = loan.debtAsset.amount + amount;
         // This is a simplified HF calculation. A real one would use oracle prices.
         const newHf = loan.hfBps - (amount * 10);
+        toast({
+            title: "Draw Successful",
+            description: `You have drawn ${amount} ${loan.debtAsset.symbol}.`,
+        });
         return { ...loan, debtAsset: {...loan.debtAsset, amount: newDebt }, hfBps: newHf };
       }
       return loan;
@@ -77,6 +81,11 @@ export default function DashboardPage() {
         const newHf = loan.hfBps + (amount * 10);
         
         const isRepaid = newDebt === 0;
+
+        toast({
+            title: "Repayment Successful",
+            description: `You have repaid ${amount} ${loan.debtAsset.symbol}.`,
+        });
 
         return { 
           ...loan, 
@@ -170,7 +179,7 @@ export default function DashboardPage() {
                       <ShieldAlert className="h-4 w-4" />
                       <AlertTitle>Stale Oracle Data Detected</AlertTitle>
                       <AlertDescription>
-                          Liquidation functions are temporarily paused. Your positions may be at risk.
+                          The price feed for one or more assets is stale. Liquidation functions are temporarily paused. Your positions may be at risk.
                       </AlertDescription>
                   </Alert>
               )}
@@ -232,13 +241,13 @@ export default function DashboardPage() {
                                   Draw
                                 </DropdownMenuItem>
                               )}
-                              {loan.state === 'Active' && (
+                              {loan.role === 'Borrower' && loan.state === 'Active' && (
                                   <DropdownMenuItem onSelect={() => handleRepay(loan)}>
                                       <ArrowUp className="mr-2 h-4 w-4" />
                                       Repay
                                   </DropdownMenuItem>
                               )}
-                              {loan.state === 'Repaid' && (
+                              {loan.role === 'Borrower' && loan.state === 'Repaid' && (
                                   <DropdownMenuItem onSelect={() => handleWithdraw(loan)}>
                                       <Undo2 className="mr-2 h-4 w-4" />
                                       Withdraw

@@ -13,7 +13,7 @@ export const loans: Loan[] = [
   {
     id: 'LN-001',
     role: 'Borrower',
-    hfBps: 12000,
+    hfBps: 12000, // HF 1.2
     debtAsset: { symbol: 'SUI', amount: 5000 },
     collateralAsset: { symbol: 'BTC', amount: 0.25 },
     state: 'Active',
@@ -23,9 +23,9 @@ export const loans: Loan[] = [
   {
     id: 'LN-002',
     role: 'Borrower',
-    hfBps: 8500,
-    debtAsset: { symbol: 'USDC', amount: 2000 },
-    collateralAsset: { symbol: 'ETH', amount: 1 },
+    hfBps: 8500, // HF 0.85
+    debtAsset: { symbol: 'USDC', amount: 20000 },
+    collateralAsset: { symbol: 'ETH', amount: 10 },
     state: 'Pending Liquidation',
     updatedAt: new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString(),
     interest: 25.1,
@@ -45,11 +45,41 @@ export const loans: Loan[] = [
     role: 'Borrower',
     hfBps: 0,
     debtAsset: { symbol: 'SUI', amount: 0 },
-    collateralAsset: { symbol: 'BNB', amount: 0 },
+    collateralAsset: { symbol: 'BNB', amount: 10 },
     state: 'Repaid',
     updatedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 7).toISOString(),
     interest: 5.2,
   },
+   {
+    id: 'LN-005',
+    role: 'Borrower',
+    hfBps: 9500, // HF 0.95
+    debtAsset: { symbol: 'USDT', amount: 50000 },
+    collateralAsset: { symbol: 'BTC', amount: 1 },
+    state: 'Active',
+    updatedAt: new Date(Date.now() - 1000 * 60 * 30).toISOString(),
+    interest: 18.3,
+  },
+   {
+    id: 'LN-006',
+    role: 'Lender',
+    hfBps: 9900, // HF 0.99
+    debtAsset: { symbol: 'SUI', amount: 15000 },
+    collateralAsset: { symbol: 'ETH', amount: 5 },
+    state: 'Active',
+    updatedAt: new Date(Date.now() - 1000 * 60 * 60 * 48).toISOString(),
+    interest: 22.0,
+  },
+   {
+    id: 'LN-007',
+    role: 'Borrower',
+    hfBps: 7000, // HF 0.70
+    debtAsset: { symbol: 'USDC', amount: 7000 },
+    collateralAsset: { symbol: 'SOL', amount: 100 },
+    state: 'Pending Liquidation',
+    updatedAt: new Date(Date.now() - 1000 * 60 * 60 * 5).toISOString(),
+    interest: 31.5,
+  }
 ];
 
 export type Offer = {
@@ -92,7 +122,7 @@ export const offers: Offer[] = [
     },
     {
         id: 'OFF-003',
-        collateralAssets: [{ symbol: 'SOL' }, { symbol: 'BNB' }],
+        collateralAssets: [{ symbol: 'SOL' }],
         borrowAsset: { symbol: 'SUI' },
         maxLtvBps: 5000,
         ltBps: 6500,
@@ -113,7 +143,31 @@ export const offers: Offer[] = [
         availableCapacity: 0,
         status: 'Exhausted',
         lender: '0xLenderC...'
-    }
+    },
+    {
+        id: 'OFF-005',
+        collateralAssets: [{ symbol: 'BNB' }],
+        borrowAsset: { symbol: 'USDT' },
+        maxLtvBps: 6000,
+        ltBps: 7500,
+        rateModel: 'Linear',
+        capacity: 75000,
+        availableCapacity: 75000,
+        status: 'Active',
+        lender: '0xLenderD...'
+    },
+    {
+        id: 'OFF-006',
+        collateralAssets: [{ symbol: 'ETH' }, { symbol: 'BTC' }],
+        borrowAsset: { symbol: 'SUI' },
+        maxLtvBps: 7500,
+        ltBps: 8500,
+        rateModel: 'Kinked',
+        capacity: 120000,
+        availableCapacity: 120000,
+        status: 'Active',
+        lender: '0xLenderE...'
+    },
 ]
 
 export type RiskParameter = {
@@ -132,6 +186,8 @@ export const riskParameters: RiskParameter[] = [
     { asset: { symbol: 'SOL' }, chain: 'Solana', ltv: 0.65, liquidationThreshold: 0.75, liquidationBonus: 0.075, oracle: 'Switchboard', status: 'Active' },
     { asset: { symbol: 'SUI' }, chain: 'Sui', ltv: 0.5, liquidationThreshold: 0.6, liquidationBonus: 0.1, oracle: 'Supra', status: 'Paused' },
     { asset: { symbol: 'BNB' }, chain: 'BNB Chain', ltv: 0.6, liquidationThreshold: 0.7, liquidationBonus: 0.08, oracle: 'Pyth', status: 'Active' },
+    { asset: { symbol: 'USDC' }, chain: 'Ethereum', ltv: 0.95, liquidationThreshold: 0.98, liquidationBonus: 0.01, oracle: 'Chainlink', status: 'Active' },
+    { asset: { symbol: 'USDT' }, chain: 'Ethereum', ltv: 0.95, liquidationThreshold: 0.98, liquidationBonus: 0.01, oracle: 'Chainlink', status: 'Active' },
 ];
 
 export const portfolioData = [
