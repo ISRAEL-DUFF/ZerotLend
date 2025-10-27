@@ -1,0 +1,185 @@
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { loans, portfolioData } from "@/lib/data";
+import { HealthFactorBar } from "@/components/health-factor-bar";
+import { ArrowUpRight, DollarSign, Wallet, MoreHorizontal, FileText } from "lucide-react";
+import { AssetIcon } from "@/components/icons/asset-icons";
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+} from "@/components/ui/chart";
+import { PieChart, Pie, Cell } from "recharts";
+import { formatDistanceToNow } from "date-fns";
+
+const chartConfig = {
+  value: {
+    label: "Value",
+  },
+  ...Object.fromEntries(portfolioData.map(d => [d.asset.toLowerCase(), {label: d.asset, color: d.fill}]))
+};
+
+export default function DashboardPage() {
+  const totalValue = portfolioData.reduce((acc, curr) => acc + curr.value, 0);
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Total Value Locked</CardTitle>
+            <DollarSign className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">$45,231.89</div>
+            <p className="text-xs text-muted-foreground">+20.1% from last month</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Your Balance</CardTitle>
+            <Wallet className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">$25,000.00</div>
+            <p className="text-xs text-muted-foreground">Across all connected wallets</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Active Loans</CardTitle>
+            <FileText className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">+3</div>
+            <p className="text-xs text-muted-foreground">1 pending liquidation</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Net APR</CardTitle>
+            <ArrowUpRight className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">+5.7%</div>
+            <p className="text-xs text-muted-foreground">Realized from lending & borrowing</p>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <CardTitle>Loan Positions</CardTitle>
+            <CardDescription>
+              Overview of your current borrowing and lending positions.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Assets</TableHead>
+                  <TableHead className="text-center">Health</TableHead>
+                  <TableHead className="text-right">Debt</TableHead>
+                  <TableHead className="text-right">Collateral</TableHead>
+                  <TableHead className="text-right">Last Update</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {loans.map((loan) => (
+                  <TableRow key={loan.id}>
+                    <TableCell>
+                      <div className="flex items-center gap-2">
+                        <div className="flex -space-x-2">
+                          <AssetIcon asset={loan.collateralAsset.symbol} className="h-6 w-6 rounded-full border-2 border-card" />
+                          <AssetIcon asset={loan.debtAsset.symbol} className="h-6 w-6 rounded-full border-2 border-card" />
+                        </div>
+                        <div>
+                          <div className="font-medium">{loan.collateralAsset.symbol} / {loan.debtAsset.symbol}</div>
+                          <Badge variant={loan.role === 'Borrower' ? 'outline' : 'secondary'} className="text-xs">{loan.role}</Badge>
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell className="flex justify-center">
+                        <HealthFactorBar value={loan.hfBps} />
+                    </TableCell>
+                    <TableCell className="text-right font-mono">
+                      {loan.debtAsset.amount.toLocaleString('en-US')} {loan.debtAsset.symbol}
+                    </TableCell>
+                     <TableCell className="text-right font-mono">
+                       {loan.collateralAsset.amount.toLocaleString('en-US')} {loan.collateralAsset.symbol}
+                    </TableCell>
+                    <TableCell className="text-right text-xs text-muted-foreground">
+                        {formatDistanceToNow(new Date(loan.updatedAt), { addSuffix: true })}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Button variant="ghost" size="icon">
+                        <MoreHorizontal className="h-4 w-4" />
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Portfolio</CardTitle>
+            <CardDescription>Your asset distribution across all positions.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ChartContainer config={chartConfig} className="mx-auto aspect-square max-h-[250px]">
+              <PieChart>
+                <ChartTooltip
+                  cursor={false}
+                  content={<ChartTooltipContent hideLabel />}
+                />
+                <Pie
+                  data={portfolioData}
+                  dataKey="value"
+                  nameKey="asset"
+                  innerRadius={60}
+                  strokeWidth={5}
+                >
+                  {portfolioData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={entry.fill} />
+                  ))}
+                </Pie>
+              </PieChart>
+            </ChartContainer>
+            <div className="mt-4 flex flex-col gap-2 text-sm">
+                {portfolioData.map(item => (
+                    <div key={item.asset} className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                            <span className="h-2 w-2 rounded-full" style={{backgroundColor: item.fill}} />
+                            <span>{item.asset}</span>
+                        </div>
+                        <span className="font-medium">{((item.value / totalValue) * 100).toFixed(0)}%</span>
+                    </div>
+                ))}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
