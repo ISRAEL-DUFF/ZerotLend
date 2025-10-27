@@ -36,6 +36,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { DrawDialog } from "@/components/loans/draw-dialog";
+import { RepayDialog } from "@/components/loans/repay-dialog";
 
 const chartConfig = {
   value: {
@@ -48,6 +49,7 @@ export default function DashboardPage() {
   const [loans, setLoans] = React.useState<Loan[]>(allLoans);
   const [selectedLoan, setSelectedLoan] = React.useState<Loan | null>(null);
   const [isDrawDialogOpen, setDrawDialogOpen] = React.useState(false);
+  const [isRepayDialogOpen, setRepayDialogOpen] = React.useState(false);
   const totalValue = portfolioData.reduce((acc, curr) => acc + curr.value, 0);
   const showStaleOracleWarning = loans.some(loan => loan.state === 'Pending Liquidation');
 
@@ -62,6 +64,23 @@ export default function DashboardPage() {
         const newDebt = loan.debtAsset.amount + amount;
         // This is a simplified HF calculation. A real one would use oracle prices.
         const newHf = loan.hfBps - (amount * 10);
+        return { ...loan, debtAsset: {...loan.debtAsset, amount: newDebt }, hfBps: newHf };
+      }
+      return loan;
+    }));
+  };
+
+  const handleRepay = (loan: Loan) => {
+    setSelectedLoan(loan);
+    setRepayDialogOpen(true);
+  };
+
+  const handleRepayConfirm = (loanId: string, amount: number) => {
+    setLoans(prevLoans => prevLoans.map(loan => {
+      if (loan.id === loanId) {
+        const newDebt = Math.max(0, loan.debtAsset.amount - amount);
+        // This is a simplified HF calculation. A real one would use oracle prices.
+        const newHf = loan.hfBps + (amount * 10);
         return { ...loan, debtAsset: {...loan.debtAsset, amount: newDebt }, hfBps: newHf };
       }
       return loan;
@@ -188,7 +207,7 @@ export default function DashboardPage() {
                                 Draw
                               </DropdownMenuItem>
                             )}
-                             <DropdownMenuItem>
+                             <DropdownMenuItem onSelect={() => handleRepay(loan)}>
                                <ArrowUp className="mr-2 h-4 w-4" />
                                 Repay
                             </DropdownMenuItem>
@@ -248,6 +267,14 @@ export default function DashboardPage() {
             onOpenChange={setDrawDialogOpen}
             loan={selectedLoan}
             onConfirm={handleDrawConfirm}
+        />
+      )}
+      {selectedLoan && (
+        <RepayDialog
+            open={isRepayDialogOpen}
+            onOpenChange={setRepayDialogOpen}
+            loan={selectedLoan}
+            onConfirm={handleRepayConfirm}
         />
       )}
     </>
