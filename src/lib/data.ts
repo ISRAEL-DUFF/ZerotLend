@@ -141,3 +141,47 @@ export const portfolioData = [
     { asset: 'SUI', value: 2500, fill: 'hsl(var(--chart-4))' },
     { asset: 'USDC', value: 5000, fill: 'hsl(var(--chart-5))' },
 ];
+
+export type Notification = {
+    id: string;
+    type: 'repayment' | 'liquidation' | 'health' | 'confirmation';
+    title: string;
+    description: string;
+    timestamp: string;
+    read: boolean;
+};
+
+export const notifications: Notification[] = [
+    {
+        id: 'NOTIF-001',
+        type: 'repayment',
+        title: 'Repayment Successful',
+        description: 'Your repayment of 500 SUI for loan LN-001 was successful.',
+        timestamp: new Date(Date.now() - 1000 * 60 * 5).toISOString(),
+        read: false,
+    },
+    {
+        id: 'NOTIF-002',
+        type: 'health',
+        title: 'Health Factor Warning',
+        description: 'Your loan LN-002 is approaching liquidation with a Health Factor of 0.85.',
+        timestamp: new Date(Date.now() - 1000 * 60 * 60).toISOString(),
+        read: false,
+    },
+    {
+        id: 'NOTIF-003',
+        type: 'liquidation',
+        title: 'Loan Liquidated',
+        description: 'Your loan LN-002 has been liquidated due to a low Health Factor.',
+        timestamp: new Date(Date.now() - 1000 * 60 * 60 * 4).toISOString(),
+        read: true,
+    },
+    {
+        id: 'NOTIF-004',
+        type: 'confirmation',
+        title: 'Collateral Confirmed',
+        description: 'Your BTC collateral for loan LN-001 has been confirmed on-chain.',
+        timestamp: new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString(),
+        read: true,
+    }
+];

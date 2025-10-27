@@ -1,9 +1,8 @@
 import { SidebarTrigger } from "@/components/ui/sidebar";
-import { Button } from "@/components/ui/button";
 import { UserNav } from "@/components/layout/user-nav";
 import { NetworkSwitcher } from "./network-switcher";
-import { Bell } from "lucide-react";
 import { ConnectButton } from "../wallet/connect-button";
+import { NotificationsDropdown } from "./notifications-dropdown";
 
 export function Header() {
   return (
@@ -13,9 +12,7 @@ export function Header() {
         {/* Placeholder for breadcrumbs or page title */}
       </div>
       <NetworkSwitcher />
-      <Button variant="ghost" size="icon" aria-label="Notifications" className="rounded-full">
-        <Bell className="h-5 w-5" />
-      </Button>
+      <NotificationsDropdown />
       <ConnectButton />
     </header>
   );
