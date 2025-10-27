@@ -1,3 +1,6 @@
+
+"use client";
+
 import {
   Card,
   CardContent,
@@ -18,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { riskParameters } from "@/lib/data";
 import { Edit, ShieldCheck } from "lucide-react";
 import { AssetIcon } from "@/components/icons/asset-icons";
+import { LiquidationSimulator } from "@/components/risk/liquidation-simulator";
 
 export default function RiskPage() {
   return (
@@ -32,6 +36,18 @@ export default function RiskPage() {
                 Propose Change
             </Button>
         </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Liquidation Simulator</CardTitle>
+          <CardDescription>
+            Simulate price movements to understand how your Health Factor is affected and identify potential liquidation points.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <LiquidationSimulator />
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>
