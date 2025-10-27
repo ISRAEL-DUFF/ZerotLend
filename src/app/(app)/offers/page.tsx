@@ -32,11 +32,9 @@ import { Progress } from "@/components/ui/progress";
 import {
   Sheet,
   SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetDescription,
 } from "@/components/ui/sheet";
 import { OfferDetails } from "@/components/offers/offer-details";
+import { CreateOfferDialog } from "@/components/offers/create-offer-dialog";
 
 type SortKey = 'capacity' | 'ltv' | 'rate';
 
@@ -45,6 +43,8 @@ export default function OffersPage() {
   const [selectedOffer, setSelectedOffer] = React.useState<Offer | null>(null);
   const [filter, setFilter] = React.useState('');
   const [sortKey, setSortKey] = React.useState<SortKey | ''>('');
+  const [isCreateOfferOpen, setCreateOfferOpen] = React.useState(false);
+
 
   React.useEffect(() => {
     let filtered = allOffers.filter(offer =>
@@ -70,6 +70,18 @@ export default function OffersPage() {
 
     setOffers(filtered);
   }, [filter, sortKey]);
+  
+  const handleCreateOffer = (newOffer: Omit<Offer, 'id' | 'availableCapacity' | 'status' | 'lender'>) => {
+    const createdOffer: Offer = {
+        ...newOffer,
+        id: `OFF-${Date.now()}`,
+        availableCapacity: newOffer.capacity,
+        status: 'Active',
+        lender: '0xCurrentUser...'
+    };
+    setOffers(prev => [createdOffer, ...prev]);
+    allOffers.unshift(createdOffer);
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -80,7 +92,7 @@ export default function OffersPage() {
             Browse active offers or create your own.
           </p>
         </div>
-        <Button>
+        <Button onClick={() => setCreateOfferOpen(true)}>
           <PlusCircle className="mr-2 h-4 w-4" />
           Create Offer
         </Button>
@@ -194,6 +206,11 @@ export default function OffersPage() {
         </SheetContent>
       </Sheet>
 
+      <CreateOfferDialog 
+        open={isCreateOfferOpen} 
+        onOpenChange={setCreateOfferOpen}
+        onCreateOffer={handleCreateOffer}
+      />
     </div>
   );
 }
