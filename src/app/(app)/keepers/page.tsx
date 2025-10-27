@@ -16,12 +16,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { loans as allLoans, type Loan } from "@/lib/data";
 import { HealthFactorBar } from "@/components/health-factor-bar";
 import { AssetIcon } from "@/components/icons/asset-icons";
-import { Bot, ShieldX, Zap } from "lucide-react";
+import { Bot, Zap } from "lucide-react";
 import { LiquidationDialog } from "@/components/keepers/liquidation-dialog";
 import { useToast } from "@/hooks/use-toast";
 
@@ -42,8 +41,7 @@ export default function KeepersPage() {
   
   const handleConfirmLiquidation = (loanId: string) => {
     // Simulate API call to liquidate
-    console.log(`Liquidating loan ${loanId}`);
-    setLoans(prevLoans => prevLoans.filter(l => l.id !== loanId));
+    setLoans(prevLoans => prevLoans.map(l => l.id === loanId ? {...l, state: 'Closed'} as Loan : l).filter(l => l.id !== loanId));
     toast({
         title: "Liquidation Successful",
         description: `Loan ${loanId} has been liquidated.`,

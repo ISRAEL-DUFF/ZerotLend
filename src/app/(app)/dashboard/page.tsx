@@ -103,7 +103,7 @@ export default function DashboardPage() {
     });
   };
   
-  const activeLoans = loans.filter(l => l.state !== 'Closed');
+  const activeLoans = loans.filter(l => l.state !== 'Closed' && l.state !== 'Repaid');
 
   return (
     <>
@@ -279,5 +279,3 @@ export default function DashboardPage() {
     </>
   );
 }
-
-    
