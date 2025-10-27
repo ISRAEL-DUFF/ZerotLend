@@ -21,7 +21,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { loans as allLoans, portfolioData, type Loan } from "@/lib/data";
 import { HealthFactorBar } from "@/components/health-factor-bar";
-import { ArrowUpRight, DollarSign, Wallet, MoreHorizontal, FileText, ShieldAlert, ArrowDown, ArrowUp } from "lucide-react";
+import { ArrowUpRight, DollarSign, Wallet, MoreHorizontal, FileText, ShieldAlert, ArrowDown, ArrowUp, Undo2 } from "lucide-react";
 import { AssetIcon } from "@/components/icons/asset-icons";
 import {
   ChartContainer,
@@ -37,6 +37,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { DrawDialog } from "@/components/loans/draw-dialog";
 import { RepayDialog } from "@/components/loans/repay-dialog";
+import { WithdrawDialog } from "@/components/loans/withdraw-dialog";
+import { useToast } from "@/hooks/use-toast";
 
 const chartConfig = {
   value: {
@@ -50,6 +52,9 @@ export default function DashboardPage() {
   const [selectedLoan, setSelectedLoan] = React.useState<Loan | null>(null);
   const [isDrawDialogOpen, setDrawDialogOpen] = React.useState(false);
   const [isRepayDialogOpen, setRepayDialogOpen] = React.useState(false);
+  const [isWithdrawDialogOpen, setWithdrawDialogOpen] = React.useState(false);
+  const { toast } = useToast();
+
   const totalValue = portfolioData.reduce((acc, curr) => acc + curr.value, 0);
   const showStaleOracleWarning = loans.some(loan => loan.state === 'Pending Liquidation');
 
@@ -81,11 +86,36 @@ export default function DashboardPage() {
         const newDebt = Math.max(0, loan.debtAsset.amount - amount);
         // This is a simplified HF calculation. A real one would use oracle prices.
         const newHf = loan.hfBps + (amount * 10);
-        return { ...loan, debtAsset: {...loan.debtAsset, amount: newDebt }, hfBps: newHf };
+        
+        const isRepaid = newDebt === 0;
+
+        return { 
+          ...loan, 
+          debtAsset: {...loan.debtAsset, amount: newDebt }, 
+          hfBps: newHf,
+          state: isRepaid ? 'Repaid' : loan.state
+        };
       }
       return loan;
     }));
   };
+  
+  const handleWithdraw = (loan: Loan) => {
+    setSelectedLoan(loan);
+    setWithdrawDialogOpen(true);
+  };
+
+  const handleWithdrawConfirm = (loanId: string) => {
+    setLoans(prevLoans => prevLoans.map(loan => 
+      loan.id === loanId ? { ...loan, state: 'Closed' as const } : loan
+    ));
+    toast({
+        title: "Withdrawal Successful",
+        description: `Your collateral for loan ${loanId} has been returned.`,
+    });
+  };
+  
+  const activeLoans = loans.filter(l => l.state !== 'Closed');
 
   return (
     <>
@@ -163,7 +193,7 @@ export default function DashboardPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {loans.map((loan) => (
+                  {activeLoans.map((loan) => (
                     <TableRow key={loan.id}>
                       <TableCell>
                         <div className="flex items-center gap-2">
@@ -190,6 +220,7 @@ export default function DashboardPage() {
                           <Badge variant={
                               loan.state === 'Active' ? 'secondary' :
                               loan.state === 'Pending Liquidation' ? 'destructive' :
+                              loan.state === 'Repaid' ? 'default' :
                               'outline'
                           }>{loan.state}</Badge>
                       </TableCell>
@@ -201,16 +232,24 @@ export default function DashboardPage() {
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
-                            {loan.role === 'Borrower' && (
+                            {loan.role === 'Borrower' && loan.state === 'Active' && (
                               <DropdownMenuItem onSelect={() => handleDraw(loan)}>
                                 <ArrowDown className="mr-2 h-4 w-4" />
                                 Draw
                               </DropdownMenuItem>
                             )}
-                             <DropdownMenuItem onSelect={() => handleRepay(loan)}>
-                               <ArrowUp className="mr-2 h-4 w-4" />
-                                Repay
-                            </DropdownMenuItem>
+                            {loan.state === 'Active' && (
+                                <DropdownMenuItem onSelect={() => handleRepay(loan)}>
+                                    <ArrowUp className="mr-2 h-4 w-4" />
+                                    Repay
+                                </DropdownMenuItem>
+                            )}
+                            {loan.state === 'Repaid' && (
+                                <DropdownMenuItem onSelect={() => handleWithdraw(loan)}>
+                                    <Undo2 className="mr-2 h-4 w-4" />
+                                    Withdraw
+                                </DropdownMenuItem>
+                            )}
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </TableCell>
@@ -275,6 +314,14 @@ export default function DashboardPage() {
             onOpenChange={setRepayDialogOpen}
             loan={selectedLoan}
             onConfirm={handleRepayConfirm}
+        />
+      )}
+       {selectedLoan && (
+        <WithdrawDialog
+            open={isWithdrawDialogOpen}
+            onOpenChange={setWithdrawDialogOpen}
+            loan={selectedLoan}
+            onConfirm={handleWithdrawConfirm}
         />
       )}
     </>

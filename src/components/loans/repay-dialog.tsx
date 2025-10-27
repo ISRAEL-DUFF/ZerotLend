@@ -25,7 +25,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import type { Loan } from "@/lib/data";
-import { ArrowUp, Info, AlertTriangle } from "lucide-react";
+import { ArrowUp, AlertTriangle } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { HealthFactorBar } from "../health-factor-bar";
 
