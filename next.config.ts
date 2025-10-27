@@ -63,6 +63,12 @@ const nextConfig: NextConfig = {
         hostname: "glass.art",
         port: "",
         pathname: "/Logos/**",
+      },
+      {
+        protocol: "https",
+        hostname: "spacecywallet.com",
+        port: "",
+        pathname: "/**",
       }
     ],
   },
