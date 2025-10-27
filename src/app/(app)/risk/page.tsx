@@ -37,17 +37,7 @@ export default function RiskPage() {
             </Button>
         </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Liquidation Simulator</CardTitle>
-          <CardDescription>
-            Simulate price movements to understand how your Health Factor is affected and identify potential liquidation points.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <LiquidationSimulator />
-        </CardContent>
-      </Card>
+      <LiquidationSimulator />
 
       <Card>
         <CardHeader>
