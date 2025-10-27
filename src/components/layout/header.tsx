@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { UserNav } from "@/components/layout/user-nav";
 import { NetworkSwitcher } from "./network-switcher";
 import { Bell } from "lucide-react";
+import { ConnectButton } from "../wallet/connect-button";
 
 export function Header() {
   return (
@@ -15,7 +16,7 @@ export function Header() {
       <Button variant="ghost" size="icon" aria-label="Notifications" className="rounded-full">
         <Bell className="h-5 w-5" />
       </Button>
-      <UserNav />
+      <ConnectButton />
     </header>
   );
 }
